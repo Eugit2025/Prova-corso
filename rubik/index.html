@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25 anni di cubo di Rubik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg1:#1a1a22; --bg2:#0b0b0f; --ink:#f3efe6; --muted:#9a968c; --s:62px; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 40%, var(--bg1), var(--bg2) 70%);
+    color:var(--ink); font:16px/1.5 Inter,system-ui,sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    overflow:hidden; user-select:none; -webkit-user-select:none;
+  }
+  header{ text-align:center; position:absolute; top:7vh; padding:0 16px }
+  h1{ font:600 clamp(30px,6vw,56px)/1.1 Fraunces,serif; letter-spacing:-.01em }
+  header p{ margin-top:10px; color:var(--muted); font-size:15px }
+  .stage{
+    width:100%; height:100%; display:grid; place-items:center;
+    perspective:1100px; cursor:grab; touch-action:none;
+  }
+  .stage.dragging{ cursor:grabbing }
+  .cube{ position:relative; width:0; height:0; transform-style:preserve-3d; }
+  .cubie{ position:absolute; transform-style:preserve-3d; }
+  .face{
+    position:absolute; width:var(--s); height:var(--s);
+    left:calc(var(--s) / -2); top:calc(var(--s) / -2);
+    background:#111; border-radius:6px;
+    backface-visibility:hidden;
+  }
+  .face.sticker::after{
+    content:""; position:absolute; inset:4px; border-radius:7px;
+    background:var(--c);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.15), inset 0 -6px 12px rgba(0,0,0,.18);
+  }
+  .shadow{
+    position:absolute; width:260px; height:40px; border-radius:50%;
+    background:radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
+    transform:translateY(190px); pointer-events:none;
+  }
+  footer{ position:absolute; bottom:5vh; color:var(--muted); font-size:13px; text-align:center; padding:0 16px }
+  footer button{
+    margin-left:8px; font:inherit; color:var(--ink); background:transparent;
+    border:1px solid #3a3830; border-radius:999px; padding:4px 14px; cursor:pointer;
+  }
+  footer button:hover{ border-color:var(--ink) }
+  @media (max-width:520px){ :root{ --s:44px } .shadow{ transform:translateY(140px); width:190px } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>25 anni di cubo di Rubik</h1>
+    <p>Clicca sul cubo e trascinalo per farlo girare</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="shadow"></div>
+    <div class="cube" id="cube"></div>
+  </div>
+
+  <footer>Doppio clic per rimetterlo dritto <button id="reset" type="button">Riallinea</button></footer>
+
+<script>
+(() => {
+  const cube = document.getElementById('cube');
+  const stage = document.getElementById('stage');
+  const COLORS = { R:'#c4161c', L:'#ff7a00', U:'#f4f4f0', D:'#ffd500', F:'#009b48', B:'#0046ad' };
+  // direzioni delle facce: [classe, trasformazione, condizione per avere l'adesivo]
+  const FACES = [
+    ['F', 'translateZ(calc(var(--s)/2))',                     (x,y,z)=>z===1 ],
+    ['B', 'rotateY(180deg) translateZ(calc(var(--s)/2))',     (x,y,z)=>z===-1],
+    ['R', 'rotateY(90deg) translateZ(calc(var(--s)/2))',      (x,y,z)=>x===1 ],
+    ['L', 'rotateY(-90deg) translateZ(calc(var(--s)/2))',     (x,y,z)=>x===-1],
+    ['U', 'rotateX(90deg) translateZ(calc(var(--s)/2))',      (x,y,z)=>y===-1],
+    ['D', 'rotateX(-90deg) translateZ(calc(var(--s)/2))',     (x,y,z)=>y===1 ],
+  ];
+
+  for (let x=-1; x<=1; x++) for (let y=-1; y<=1; y++) for (let z=-1; z<=1; z++) {
+    const c = document.createElement('div');
+    c.className = 'cubie';
+    c.style.transform = `translate3d(calc(${x} * var(--s)), calc(${y} * var(--s)), calc(${z} * var(--s)))`;
+    for (const [k, t, has] of FACES) {
+      const f = document.createElement('div');
+      f.className = 'face' + (has(x,y,z) ? ' sticker' : '');
+      f.style.transform = t;
+      if (has(x,y,z)) f.style.setProperty('--c', COLORS[k]);
+      c.appendChild(f);
+    }
+    cube.appendChild(c);
+  }
+
+  const START = () => new DOMMatrix().rotateAxisAngle(1,0,0,-28).rotateAxisAngle(0,1,0,-38);
+  let m = START();
+  let vx = 0, vy = 0, dragging = false, lastX = 0, lastY = 0, lastT = 0, idle = true;
+  const SENS = 0.45;
+
+  const apply = () => { cube.style.transform = m.toString(); };
+  const rotate = (dx, dy) => {
+    // rotazione nello spazio dello schermo: orizzontale attorno a Y, verticale attorno a X
+    m = new DOMMatrix().rotateAxisAngle(0,1,0, dx*SENS).rotateAxisAngle(1,0,0, -dy*SENS).multiply(m);
+  };
+
+  stage.addEventListener('pointerdown', e => {
+    dragging = true; idle = false; vx = vy = 0;
+    lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging');
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    const now = performance.now(), dt = Math.max(now - lastT, 1);
+    rotate(dx, dy);
+    vx = dx / dt * 16; vy = dy / dt * 16;
+    lastX = e.clientX; lastY = e.clientY; lastT = now;
+    apply();
+  });
+  const end = () => { dragging = false; stage.classList.remove('dragging'); };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+
+  let target = null;
+  const reset = () => { idle = true; vx = vy = 0; target = START(); };
+  stage.addEventListener('dblclick', reset);
+  document.getElementById('reset').addEventListener('click', reset);
+
+  const loop = () => {
+    if (target) {
+      // avvicinamento morbido alla posizione iniziale
+      const a = m.toFloat64Array(), b = target.toFloat64Array();
+      let done = true;
+      for (let i = 0; i < 16; i++) { a[i] += (b[i] - a[i]) * 0.12; if (Math.abs(b[i]-a[i]) > 0.002) done = false; }
+      m = done ? target : DOMMatrix.fromFloat64Array(a);
+      if (done) target = null;
+      apply();
+    } else if (!dragging) {
+      if (Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02) {
+        rotate(vx, vy); vx *= 0.95; vy *= 0.95; apply();
+      } else if (idle) {
+        rotate(0.35, 0); apply();
+      }
+    }
+    requestAnimationFrame(loop);
+  };
+  apply();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
