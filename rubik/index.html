@@ -142,7 +142,9 @@
       if (Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02) {
         rotate(vx, vy); vx *= 0.95; vy *= 0.95; apply();
       } else if (idle) {
-        rotate(0.35, 0); apply();
+        // movimento automatico: gira e oscilla finché qualcuno non clicca
+        const t = performance.now() / 1000;
+        rotate(1.1, Math.sin(t * 0.7) * 0.9); apply();
       }
     }
     requestAnimationFrame(loop);
