@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eugenio Spagnuolo · Giornalista e consulente di AI literacy</title>
+<meta name="description" content="Eugenio Spagnuolo, giornalista e consulente di AI literacy a Milano. Scrive di intelligenza artificiale per il Corriere della Sera e di salute per la Gazzetta dello Sport.">
+<meta property="og:title" content="Eugenio Spagnuolo">
+<meta property="og:description" content="Giornalista e consulente di AI literacy. Milano.">
+<meta property="og:type" content="profile">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#fffdf8; --ink:#1b1b1b; --muted:#6b665d;
+    --line:#e3ddd0; --accent:#b4432b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141412; --card:#1d1c19; --ink:#f1ede4; --muted:#a39d91; --line:#33302a; --accent:#e0745a; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh; display:grid; place-items:center; padding:32px 16px;
+    background:var(--bg); color:var(--ink);
+    font:16px/1.6 Inter,system-ui,sans-serif;
+  }
+  .card{
+    width:100%; max-width:560px; background:var(--card);
+    border:1px solid var(--line); border-radius:18px;
+    padding:44px 40px 36px; box-shadow:0 20px 50px -30px rgba(0,0,0,.35);
+  }
+  .monogram{
+    width:64px;height:64px;border-radius:50%;
+    display:grid;place-items:center;
+    background:var(--accent);color:#fff;
+    font:600 24px/1 Fraunces,serif;letter-spacing:.02em;
+    margin-bottom:24px;
+  }
+  h1{font:600 clamp(30px,6vw,40px)/1.1 Fraunces,serif;letter-spacing:-.01em}
+  .role{margin-top:8px;color:var(--accent);font-weight:500}
+  .place{color:var(--muted);font-size:14px;margin-top:2px}
+  .bio{margin-top:24px}
+  h2{
+    margin-top:28px;font-size:12px;font-weight:500;
+    text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
+  }
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tags span{
+    font-size:14px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;
+  }
+  .links{display:grid;gap:10px;margin-top:32px}
+  .links a{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 18px;border-radius:12px;text-decoration:none;color:var(--ink);
+    border:1px solid var(--line);transition:border-color .15s, transform .15s;
+  }
+  .links a:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .links a.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+  .links small{color:var(--muted);font-size:13px}
+  .links a.primary small{color:inherit;opacity:.7}
+  footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
+  @media (max-width:480px){ .card{padding:32px 24px 28px} }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="monogram" aria-hidden="true">ES</div>
+    <h1>Eugenio Spagnuolo</h1>
+    <p class="role">Giornalista e consulente di AI literacy</p>
+    <p class="place">Milano</p>
+
+    <p class="bio">
+      Scrive di intelligenza artificiale per il Corriere della Sera e di salute e longevità
+      per la Gazzetta dello Sport. Da oltre vent'anni tiene corsi e consulenze sull'AI
+      per enti, aziende e istituzioni, e modera gli incontri dedicati all'intelligenza
+      artificiale a We Make Future.
+    </p>
+
+    <h2>Scrive o ha scritto per</h2>
+    <div class="tags">
+      <span>Corriere della Sera</span><span>Gazzetta dello Sport</span>
+      <span>HuffPost</span><span>Focus</span><span>Wired</span><span>Rai3</span>
+    </div>
+
+    <h2>Formazione per</h2>
+    <div class="tags">
+      <span>ISTAT</span><span>CNR</span><span>Bocconi</span>
+      <span>Fastweb Digital Academy</span><span>GARR</span>
+    </div>
+
+    <nav class="links">
+      <a class="primary" href="https://nonsoloai.substack.com" target="_blank" rel="noopener">
+        NonSoloAI <small>la newsletter</small>
+      </a>
+      <!-- Per attivare questi pulsanti, sostituire l'indirizzo e togliere i segni di commento
+      <a href="mailto:INDIRIZZO@EMAIL.IT">Email <small>INDIRIZZO@EMAIL.IT</small></a>
+      <a href="https://www.linkedin.com/in/PROFILO" target="_blank" rel="noopener">LinkedIn <small>profilo</small></a>
+      <a href="https://www.instagram.com/PROFILO" target="_blank" rel="noopener">Instagram <small>@PROFILO</small></a>
+      -->
+    </nav>
+
+    <footer>© 2026 Eugenio Spagnuolo</footer>
+  </main>
+</body>
+</html>
